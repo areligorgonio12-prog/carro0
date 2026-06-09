@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Car Wash el Azul | Cuidamos tu auto como si fuera nuestro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Poppins', sans-serif;
+            background: #f0f8ff;
+            color: #023047;
+            overflow-x: hidden;
+        }
+
+        /* ========== PANTALLA DE BIENVENIDA (SPLASH CON CASCADA) ========== */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #00E0FF, #0099cc, #00b8d4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease;
+            opacity: 1;
+            overflow: hidden;
+        }
+
+        /* Contenedor de la cascada de gotas */
+        .rain-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .drop {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.6);
+            width: 3px;
+            height: 20px;
+            border-radius: 0 0 50% 50%;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            80% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Gotas más grandes para efecto cascada */
+        .drop-big {
+            width: 6px;
+            height: 35px;
+            background: rgba(255, 255, 255, 0.5);
+            animation-duration: 1.2s;
+        }
+
+        .drop-small {
+            width: 2px;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.7);
+            animation-duration: 0.8s;
+        }
+
+        .splash-content {
+            text-align: center;
+            animation: fadeInUp 1s ease;
+            position: relative;
+            z-index: 2;
+            background: rgba(0, 60, 80, 0.2);
+            backdrop-filter: blur(5px);
+            padding: 40px 50px;
+            border-radius: 80px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .splash-icon {
+            font-size: 100px;
+            animation: bounce 1s ease infinite alternate;
+            margin-bottom: 20px;
+            filter: drop-shadow(2px 4px 8px rgba(0,0,0,0.2));
+        }
+
+        .splash-title {
+            font-size: 52px;
+            font-weight: 800;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.2);
+        }
+
+        .splash-title span {
+            background: white;
+            color: #0099cc;
+            padding: 4px 16px;
+            border-radius: 50px;
+            font-size: 36px;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        .splash-slogan {
+            font-size: 20px;
+            background: rgba(255,255,255,0.95);
+            display: inline-block;
+            padding: 10px 24px;
+            border-radius: 50px;
+            margin-top: 30px;
+            color: #023047;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .splash-loader {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            margin: 30px auto 0;
+            animation: spin 0.8s linear infinite;
+        }
+
+        /* Botón para activar sonido (si el navegador lo bloquea) */
+        .sound-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1001;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 18px;
+            font-size: 14px;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .sound-btn:hover {
+            background: rgba(0,0,0,0.8);
+            transform: scale(1.05);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounce {
+            from {
+                transform: translateY(0);
+            }
+            to {
+                transform: translateY(-15px);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Ocultar contenido principal mientras está el splash */
+        .main-content {
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .main-content.visible {
+            opacity: 1;
+        }
+
+        /* ========== ESTILOS PRINCIPALES ========== */
+        .navbar {
+            background: linear-gradient(135deg, #00E0FF, #0099cc);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .logo-nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .logo-nav span {
+            background: white;
+            color: #0099cc;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 18px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 30px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #00E0FF, #7DF9FF);
+            text-align: center;
+            padding: 60px 24px;
+            color: #023047;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 span {
+            background: white;
+            padding: 4px 16px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+
+        .hero .slogan-main {
+            font-size: 24px;
+            font-weight: 600;
+            background: rgba(255,255,255,0.9);
+            display: inline-block;
+            padding: 12px 28px;
+            border-radius: 60px;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .section {
+            padding: 60px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 48px;
+            color: #0099cc;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .service-card-new {
+            background: white;
+            border-radius: 32px;
+            padding: 28px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0,160,200,0.15);
+            border: 1px solid rgba(0,224,255,0.3);
+        }
+
+        .service-card-new:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0,160,200,0.25);
+        }
+
+        .service-icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+        }
+
+        .service-card-new h3 {
+            font-size: 28px;
+            color: #00a3c4;
+            margin-bottom: 12px;
+        }
+
+        .service-card-new p {
+            color: #5a6e7a;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .service-price {
+            font-size: 32px;
+            font-weight: 800;
+            color: #023047;
+            margin-bottom: 20px;
+        }
+
+        .btn-service {
+            background: #00E0FF;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 16px;
+            color: #023047;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-service:hover {
+            background: #7DF9FF;
+            transform: scale(1.02);
+        }
+
+        .features {
+            background: linear-gradient(135deg, #e6faff, #d4f4ff);
+            border-radius: 48px;
+            padding: 48px 32px;
+            margin: 20px 24px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .feature-item {
+            text-align: center;
+        }
+
+        .feature-item .emoji {
+            font-size: 48px;
+        }
+
+        .feature-item h4 {
+            font-size: 20px;
+            margin: 12px 0 8px;
+            color: #0099cc;
+        }
+
+        .reserve-section {
+            background: white;
+            border-radius: 48px;
+            padding: 40px 32px;
+            margin: 20px 24px 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 1px solid #00E0FF;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-grid input, .form-grid select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 60px;
+            border: 1px solid #00E0FF;
+            font-size: 16px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .btn-reservar {
+            background: linear-gradient(135deg, #00E0FF, #0099cc);
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 60px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+        }
+
+        .btn-reservar:hover {
+            background: linear-gradient(135deg, #7DF9FF, #00E0FF);
+            transform: scale(1.01);
+        }
+
+        footer {
+            background: #023047;
+            color: white;
+            text-align: center;
+            padding: 40px 24px;
+            margin-top: 40px;
+        }
+
+        .footer-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-footer {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-wa {
+            background: #25D366;
+            color: white;
+        }
+
+        .btn-call {
+            background: #0099cc;
+            color: white;
+        }
+
+        .btn-footer:hover {
+            transform: scale(1.05);
+            opacity: 0.9;
+        }
+
+        @media (max-width: 700px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .full-width {
+                grid-column: span 1;
+            }
+            .hero h1 {
+                font-size: 32px;
+            }
+            .splash-title {
+                font-size: 36px;
+            }
+            .splash-title span {
+                font-size: 28px;
+            }
+            .splash-content {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- PANTALLA DE BIENVENIDA CON CASCADA DE AGUA Y SONIDO -->
+<div class="splash-screen" id="splashScreen">
+    <div class="rain-container" id="rainContainer"></div>
+    <div class="splash-content">
+        <div class="splash-icon">💧🚗💨✨</div>
+        <div class="splash-title">
+            CAR WASH<br>
+            <span>el Azul</span>
+        </div>
+        <div class="splash-slogan">
+            💙 "Cuidamos tu auto, como si fuera nuestro" 💙
+        </div>
+        <div class="splash-loader"></div>
+    </div>
+</div>
+
+<!-- Botón para activar sonido manualmente (si el navegador lo bloquea) -->
+<button class="sound-btn" id="soundBtn">🔊 Activar sonido del agua</button>
+
+<!-- CONTENIDO PRINCIPAL -->
+<div class="main-content" id="mainContent">
+    <nav class="navbar">
+        <div class="logo-nav">
+            💧🚗 CAR WASH <span>el Azul</span>
+        </div>
+        <div class="nav-links">
+            <a href="#servicios">Servicios</a>
+            <a href="#reservas">Reservar</a>
+            <a href="#contacto">Contacto</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>✨ <span>Car Wash el Azul</span> ✨</h1>
+        <div class="slogan-main">
+            💙 "Cuidamos tu auto, como si fuera nuestro" 💙
+        </div>
+    </section>
+
+    <section id="servicios" class="section">
+        <h2 class="section-title">🚘 Nuestros Servicios</h2>
+        <div class="services-grid">
+            <div class="service-card-new" data-serv="Lavado Express" data-precio="120">
+                <div class="service-icon">💨🚗</div>
+                <h3>Lavado Express</h3>
+                <p>Exterior completo + secado + brillo al instante. Ideal para cuando tienes prisa.</p>
+                <div class="service-price">$120</div>
+                <button class="btn-service select-service">Elegir este</button>
+            </div>
+
+            <div class="service-card-new" data-serv="Lavado Completo" data-precio="220">
+                <div class="service-icon">✨🧼</div>
+                <h3>Lavado Completo</h3>
+                <p>Exterior + interior + aspirado + perfume. Tu auto queda como nuevo.</p>
+                <div class="service-price">$220</div>
+                <button class="btn-service select-service">Elegir este</button>
+            </div>
+
+            <div class="service-card-new" data-serv="Premium Detailing" data-precio="450">
+                <div class="service-icon">💎🔧</div>
+                <h3>Premium Detailing</h3>
+                <p>Encerado profesional, limpieza profunda y acabado de exhibición.</p>
+                <div class="service-price">$450</div>
+                <button class="btn-service select-service">Elegir este</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="features">
+        <h2 class="section-title" style="margin-bottom: 0;">¿Por qué confiar en nosotros?</h2>
+        <div class="features-grid">
+            <div class="feature-item">
+                <div class="emoji">🧽💙</div>
+                <h4>Cuidado como propio</h4>
+                <p>Tratamos cada auto con la misma dedicación que el nuestro.</p>
+            </div>
+            <div class="feature-item">
+                <div class="emoji">⏱️⚡</div>
+                <h4>Rapidez y calidad</h4>
+                <p>Brilla en minutos, no en horas. Sin sacrificar detalles.</p>
+            </div>
+            <div class="feature-item">
+                <div class="emoji">📍🚿</div>
+                <h4>Productos premium</h4>
+                <p>Solo usamos insumos que cuidan la pintura y el ambiente.</p>
+            </div>
+            <div class="feature-item">
+                <div class="emoji">📲✅</div>
+                <h4>Reserva fácil</h4>
+                <p>Agenda en segundos por WhatsApp y recibe confirmación.</p>
+            </div>
+        </div>
+    </div>
+
+    <section id="reservas" class="reserve-section">
+        <h2 class="section-title" style="font-size: 28px;">📅 Reserva tu turno ahora</h2>
+        <div class="form-grid">
+            <input type="text" id="nombreForm" placeholder="Tu nombre completo" required>
+            <input type="tel" id="telefonoForm" placeholder="WhatsApp (ej: 3881234567)" required>
+            <input type="datetime-local" id="fechaForm">
+            <select id="servicioForm">
+                <option value="Lavado Express - $120">🚗 Lavado Express - $120</option>
+                <option value="Lavado Completo - $220">✨ Lavado Completo - $220</option>
+                <option value="Premium Detailing - $450">💎 Premium Detailing - $450</option>
+            </select>
+            <div class="full-width">
+                <button class="btn-reservar" id="reservarWA">📲 Reservar por WhatsApp</button>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contacto">
+        <p>📍 Av 23 de junio | ⏰ Lun - sábado 8am a 7pm</p>
+        <p>💙 "Cuidamos tu auto, como si fuera nuestro" 💙</p>
+        <div class="footer-buttons">
+            <a href="#" class="btn-footer btn-wa" id="waFooter">📱 WhatsApp: 3881055682</a>
+            <a href="#" class="btn-footer btn-call" id="callFooter">📞 Llamar ahora</a>
+        </div>
+        <p style="margin-top: 30px; font-size: 12px;">Car Wash el Azul – Brilla en minutos, cuidamos como propio</p>
+    </footer>
+</div>
+
+<script>
+    // ========== AUDIO DE AGUA CAYENDO ==========
+    // Creamos un contexto de audio con sonido sintético de agua/lluvia
+    let audioContext = null;
+    let isPlaying = false;
+    let rainGain = null;
+    let rainOscillator = null;
+    let rainNoise = null;
+    
+    function iniciarSonidoAgua() {
+        if (audioContext && isPlaying) return;
+        
+        try {
+            // Crear contexto de audio
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Ganancia principal (volumen)
+            rainGain = audioContext.createGain();
+            rainGain.gain.value = 0.15; // Volumen suave de lluvia/cascada
+            rainGain.connect(audioContext.destination);
+            
+            // Crear ruido blanco para simular agua cayendo
+            const bufferSize = 4096;
+            const noiseNode = audioContext.createScriptProcessor(bufferSize, 1, 1);
+            
+            noiseNode.onaudioprocess = function(e) {
+                const output = e.outputBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    output[i] = (Math.random() * 2 - 1) * 0.4;
+                }
+            };
+            
+            noiseNode.connect(rainGain);
+            
+            // Filtro para que suene más como agua (pasa-altos)
+            const filter = audioContext.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.value = 800;
+            filter.Q.value = 1;
+            noiseNode.connect(filter);
+            filter.connect(rainGain);
+            
+            // Agregar un sonido de goteo suave de fondo
+            const dripGain = audioContext.createGain();
+            dripGain.gain.value = 0.08;
+            dripGain.connect(audioContext.destination);
+            
+            // Pequeño oscilador para goteo sutil
+            const dripOsc = audioContext.createOscillator();
+            dripOsc.type = 'sine';
+            dripOsc.frequency.value = 1200;
+            dripOsc.connect(dripGain);
+            dripOsc.start();
+            
+            // Guardar referencia para detener después
+            window.dripOsc = dripOsc;
+            window.dripGain = dripGain;
+            window.noiseNode = noiseNode;
+            window.rainFilter = filter;
+            
+            isPlaying = true;
+            
+            // Cambiar texto del botón
+            const soundBtn = document.getElementById('soundBtn');
+            if (soundBtn) soundBtn.textContent = '🔊 Sonido activado 💧';
+            
+        } catch (e) {
+            console.log('Error al iniciar audio:', e);
+        }
+    }
+    
+    function detenerSonidoAgua() {
+        if (audioContext && isPlaying) {
+            try {
+                if (window.noiseNode) window.noiseNode.disconnect();
+                if (window.rainFilter) window.rainFilter.disconnect();
+                if (window.dripOsc) window.dripOsc.stop();
+                if (window.dripGain) window.dripGain.disconnect();
+                if (rainGain) rainGain.disconnect();
+                audioContext.close();
+            } catch (e) {}
+            isPlaying = false;
+        }
+    }
+    
+    // ========== CREAR CASCADA DE GOTAS (EFECTO VISUAL) ==========
+    function crearCascada() {
+        const container = document.getElementById('rainContainer');
+        if (!container) return;
+        
+        const cantidadGotas = 120;
+        
+        for (let i = 0; i < cantidadGotas; i++) {
+            const drop = document.createElement('div');
+            drop.classList.add('drop');
+            
+            const tipo = Math.random();
+            if (tipo < 0.3) {
+                drop.classList.add('drop-big');
+            } else if (tipo > 0.7) {
+                drop.classList.add('drop-small');
+            }
+            
+            const leftPos = Math.random() * 100;
+            drop.style.left = leftPos + '%';
+            const duracion = 0.8 + Math.random() * 1.7;
+            drop.style.animationDuration = duracion + 's';
+            const retraso = Math.random() * 3;
+            drop.style.animationDelay = retraso + 's';
+            const startHeight = Math.random() * -200;
+            drop.style.top = startHeight + 'px';
+            
+            container.appendChild(drop);
+        }
+    }
+    
+    // ========== PANTALLA DE BIENVENIDA ==========
+    window.addEventListener('load', () => {
+        crearCascada();
+        
+        // Intentar iniciar sonido automáticamente
+        // (algunos navegadores lo bloquean, por eso hay botón manual)
+        const iniciarAudio = () => {
+            iniciarSonidoAgua();
+            document.removeEventListener('click', iniciarAudio);
+            document.removeEventListener('touchstart', iniciarAudio);
+        };
+        
+        // Si el navegador permite audio automático, intentamos
+        const audioAuto = iniciarSonidoAgua();
+        
+        // También escuchamos el primer clic del usuario para activar audio si falló
+        document.addEventListener('click', iniciarAudio);
+        document.addEventListener('touchstart', iniciarAudio);
+        
+        setTimeout(() => {
+            const splash = document.getElementById('splashScreen');
+            const mainContent = document.getElementById('mainContent');
+            
+            splash.style.opacity = '0';
+            mainContent.classList.add('visible');
+            
+            // Detener sonido después de 1 segundo de haber cambiado de pantalla
+            setTimeout(() => {
+                detenerSonidoAgua();
+                // Ocultar botón de sonido también
+                const soundBtn = document.getElementById('soundBtn');
+                if (soundBtn) soundBtn.style.display = 'none';
+            }, 1000);
+            
+            setTimeout(() => {
+                splash.style.display = 'none';
+            }, 800);
+        }, 3500); // 3.5 segundos de bienvenida con sonido
+    });
+    
+    // Botón manual para activar sonido
+    document.getElementById('soundBtn').addEventListener('click', () => {
+        iniciarSonidoAgua();
+    });
+    
+    // ========== FUNCIONALIDAD DE RESERVAS ==========
+    const selectServiceBtns = document.querySelectorAll('.select-service');
+    const servicioSelect = document.getElementById('servicioForm');
+    
+    selectServiceBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const card = btn.closest('.service-card-new');
+            const serviceName = card.getAttribute('data-serv');
+            const price = card.getAttribute('data-precio');
+            const optionValue = `${serviceName} - $${price}`;
+            for(let i = 0; i < servicioSelect.options.length; i++) {
+                if(servicioSelect.options[i].value === optionValue) {
+                    servicioSelect.selectedIndex = i;
+                    break;
+                }
+            }
+            document.getElementById('reservas').scrollIntoView({ behavior: 'smooth' });
+        });
+    });
+    
+    function enviarReserva() {
+        const nombre = document.getElementById('nombreForm').value.trim();
+        const telefono = document.getElementById('telefonoForm').value.trim();
+        const fechaRaw = document.getElementById('fechaForm').value;
+        const servicio = document.getElementById('servicioForm').value;
+        
+        if(!nombre || !telefono) {
+            alert("💙 Por favor ingresa tu nombre y número de teléfono");
+            return false;
+        }
+        
+        let fechaTexto = "No especificada";
+        if(fechaRaw) {
+            const fechaObj = new Date(fechaRaw);
+            fechaTexto = fechaObj.toLocaleString('es-AR', { dateStyle: 'full', timeStyle: 'short' });
+        }
+        
+        const mensaje = `🛞 *NUEVA RESERVA - CAR WASH el Azul* 🛞%0A%0A👤 Cliente: ${nombre}%0A📞 Teléfono: ${telefono}%0A🧼 Servicio: ${servicio}%0A📅 Fecha/Hora: ${fechaTexto}%0A✨ *"Cuidamos tu auto, como si fuera nuestro"* ✨%0A%0A📍 Dirección: Av 23 de junio%0A⏰ Horario: Lun-sáb 8am a 7pm%0A%0A✅ Por favor confirmar disponibilidad.`;
+        
+        const numeroWhatsapp = "5493881055682";
+        window.open(`https://wa.me/${numeroWhatsapp}?text=${mensaje}`, '_blank');
+        return true;
+    }
+    
+    document.getElementById('reservarWA').addEventListener('click', enviarReserva);
+    document.getElementById('waFooter').addEventListener('click', (e) => {
+        e.preventDefault();
+        window.open('https://wa.me/5493881055682', '_blank');
+    });
+    document.getElementById('callFooter').addEventListener('click', (e) => {
+        e.preventDefault();
+        window.location.href = 'tel:3881055682';
+    });
+</script>
+</body>
+</html>
